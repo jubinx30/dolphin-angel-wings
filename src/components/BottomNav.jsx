@@ -7,7 +7,7 @@ const TABS = [
 
 export default function BottomNav({ activeTab, onSelectTab }) {
   return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-4 pt-6 pb-[calc(1rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-light-surface via-light-surface/80 to-transparent">
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 z-30 flex justify-center px-4 pt-6 pb-[calc(1rem+env(safe-area-inset-bottom))] bg-gradient-to-t from-light-surface/60 via-light-surface/50 to-transparent">
       <nav
         aria-label="Primary Navigation"
         className="pointer-events-auto w-full rounded-full bg-light-surface-container-lowest/95 backdrop-blur-md border border-light-outline-variant/40 shadow-[0_8px_28px_-4px_rgba(51,26,86,0.18)] p-1.5"
