@@ -2,7 +2,7 @@ import { PRACTICE_INFO } from '../data/practiceData';
 
 export default function StickyHeader({ onNavigateHome }) {
   return (
-    <header className="shrink-0 z-20 bg-light-surface/95 backdrop-blur-sm px-page-margin py-2.5 flex items-center justify-between border-b border-light-outline-variant/30">
+    <header className="shrink-0 z-20 bg-light-surface-variant/65 backdrop-blur-sm px-page-margin py-2.5 flex items-center justify-between border-b border-light-outline-variant/40">
       <button
         type="button"
         onClick={onNavigateHome}
@@ -19,7 +19,7 @@ export default function StickyHeader({ onNavigateHome }) {
       <a
         href={PRACTICE_INFO.phoneHref}
         aria-label={`Call Susanna Joy at ${PRACTICE_INFO.phoneDisplay}`}
-        className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-low text-light-primary transition-colors duration-state-change ease-out hover:bg-light-surface-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+        className="inline-flex items-center justify-center w-9 h-9 rounded-full bg-light-surface-container-lowest/90 text-light-primary shadow-xs transition-colors duration-state-change ease-out hover:bg-light-surface-container-lowest focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
       >
         <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
           call
