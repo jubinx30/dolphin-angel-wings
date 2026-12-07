@@ -10,9 +10,9 @@ export default function AboutScreen({ onBookSession }) {
       <article className="rounded-lg bg-light-surface-container-lowest shadow-[0_8px_24px_-6px_rgba(51,26,86,0.08)] overflow-hidden flex flex-col">
         <div className="w-full aspect-[16/9] bg-light-surface-container-low overflow-hidden">
           <img
-            src={PRACTICE_INFO.dolphinUrl}
-            alt="Dolphin swimming gracefully through sunlit ocean water"
-            className="w-full h-full object-cover"
+            src={PRACTICE_INFO.aboutPortraitUrl}
+            alt="Susanna Joy seated in her sunlit spiritual sanctuary with an amethyst crystal cluster and golden angel figurine"
+            className="w-full h-full object-cover object-top"
           />
         </div>
         <div className="p-gutter-lg flex flex-col gap-gutter-md">

@@ -10,6 +10,7 @@ export const PRACTICE_INFO = {
   emailHref: 'mailto:dolphinangelwings@earthlink.net',
   website: 'https://www.dolphinangelwings.com/',
   portraitUrl: '/images/sanctuary-portrait.svg',
+  aboutPortraitUrl: '/images/susanna-joy-about.jpg',
   dolphinUrl: '/images/dolphin-ocean.svg',
 };
 
