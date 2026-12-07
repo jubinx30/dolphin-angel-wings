@@ -85,8 +85,8 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full bg-gradient-to-br from-[#EAE3F2] via-[#F5F1F8] to-[#E6DDF0] flex items-center justify-center sm:py-8 sm:px-4">
-      <div className="w-full max-w-[400px] min-h-screen sm:min-h-0 sm:h-[min(860px,92vh)] flex flex-col bg-light-surface sm:rounded-[36px] sm:border-[10px] sm:border-black sm:ring-1 sm:ring-neutral-800 sm:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.35)] overflow-x-clip sm:overflow-hidden">
+    <div className="min-h-[100dvh] sm:min-h-screen w-full bg-gradient-to-br from-[#EAE3F2] via-[#F5F1F8] to-[#E6DDF0] flex items-center justify-center sm:py-8 sm:px-4">
+      <div className="w-full sm:max-w-[400px] h-[100dvh] sm:h-[min(860px,92vh)] flex flex-col bg-light-surface sm:rounded-[36px] sm:border-[10px] sm:border-black sm:ring-1 sm:ring-neutral-800 sm:shadow-[0_24px_60px_-12px_rgba(0,0,0,0.35)] overflow-hidden">
         <StickyHeader onNavigateHome={() => navigateToTab('home')} />
 
         <main

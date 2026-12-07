@@ -2,7 +2,7 @@ import { PRACTICE_INFO } from '../data/practiceData';
 
 export default function StickyHeader({ onNavigateHome }) {
   return (
-    <header className="sticky top-0 z-20 bg-light-surface/95 backdrop-blur-sm px-page-margin py-gutter-md flex items-center justify-between border-b border-light-outline-variant/30">
+    <header className="shrink-0 z-20 bg-light-surface/95 backdrop-blur-sm px-page-margin py-gutter-md flex items-center justify-between border-b border-light-outline-variant/30">
       <button
         type="button"
         onClick={onNavigateHome}

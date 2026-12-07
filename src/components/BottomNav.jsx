@@ -9,7 +9,7 @@ export default function BottomNav({ activeTab, onSelectTab }) {
   return (
     <nav
       aria-label="Primary Navigation"
-      className="sticky bottom-0 z-30 mt-auto w-full bg-light-surface-container-lowest/95 backdrop-blur-sm border-t border-light-outline-variant/60"
+      className="shrink-0 z-30 w-full bg-light-surface-container-lowest/95 backdrop-blur-sm border-t border-light-outline-variant/60 pb-[env(safe-area-inset-bottom)]"
     >
       <div className="grid grid-cols-4 py-2 px-gutter-sm">
         {TABS.map((tab) => {
@@ -20,11 +20,10 @@ export default function BottomNav({ activeTab, onSelectTab }) {
               type="button"
               onClick={() => onSelectTab(tab.id)}
               aria-current={isActive ? 'page' : undefined}
-              className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                isActive
-                  ? 'text-light-primary'
-                  : 'text-light-on-surface-variant hover:text-light-primary'
-              }`}
+              className={`flex flex-col items-center justify-center gap-0.5 py-1 rounded-sm transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${isActive
+                ? 'text-light-primary'
+                : 'text-light-on-surface-variant hover:text-light-primary'
+                }`}
             >
               <span
                 className={`material-symbols-outlined text-[22px] ${isActive ? 'filled' : ''}`}
