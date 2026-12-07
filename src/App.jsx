@@ -6,18 +6,50 @@ import HomeScreen from './screens/HomeScreen';
 import ReadingsScreen from './screens/ReadingsScreen';
 import BookingScreen from './screens/BookingScreen';
 import AboutScreen from './screens/AboutScreen';
+import { getNextAvailableSlot, makeSlotKey } from './data/practiceData';
+
+const BOOKED_SLOTS_STORAGE_KEY = 'daw_booked_slots';
+
+function loadBookedSlots() {
+  try {
+    const raw = window.localStorage.getItem(BOOKED_SLOTS_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 export default function App() {
   const mainRef = useRef(null);
   const [activeTab, setActiveTab] = useState('home');
   const [detailModality, setDetailModality] = useState(null);
-  const [bookingState, setBookingState] = useState({
-    modalityIds: ['soul-2-soul'],
-    dayId: 'tomorrow',
-    slot: '10:30 AM',
-    step: 1,
-    nonce: 0,
+  const [bookedSlots, setBookedSlots] = useState(loadBookedSlots);
+  const nextOpen = getNextAvailableSlot(bookedSlots);
+  const [bookingState, setBookingState] = useState(() => {
+    const initialNext = getNextAvailableSlot(loadBookedSlots());
+    return {
+      modalityIds: ['soul-2-soul'],
+      dayId: initialNext?.day.id ?? 'tomorrow',
+      slot: initialNext?.slot ?? null,
+      step: 1,
+      nonce: 0,
+    };
   });
+
+  const handleReserveSlot = (dayId, slotTime) => {
+    const key = makeSlotKey(dayId, slotTime);
+    setBookedSlots((prev) => {
+      if (prev.includes(key)) return prev;
+      const next = [...prev, key];
+      try {
+        window.localStorage.setItem(BOOKED_SLOTS_STORAGE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage quota / privacy mode errors
+      }
+      return next;
+    });
+  };
 
   const navigateToTab = (tab) => {
     setActiveTab(tab);
@@ -29,10 +61,11 @@ export default function App() {
 
   const handleBookSession = (modalityId) => {
     setDetailModality(null);
+    const currentNext = getNextAvailableSlot(bookedSlots);
     setBookingState((prev) => ({
       modalityIds: modalityId ? [modalityId] : ['soul-2-soul'],
-      dayId: 'tomorrow',
-      slot: '10:30 AM',
+      dayId: currentNext?.day.id ?? 'tomorrow',
+      slot: currentNext?.slot ?? null,
       step: 1,
       nonce: prev.nonce + 1,
     }));
@@ -40,11 +73,12 @@ export default function App() {
   };
 
   const handleBookNextOpen = () => {
+    const currentNext = getNextAvailableSlot(bookedSlots);
     setBookingState((prev) => ({
       modalityIds: ['soul-2-soul'],
-      dayId: 'tomorrow',
-      slot: '10:30 AM',
-      step: 1,
+      dayId: currentNext?.day.id ?? 'tomorrow',
+      slot: currentNext?.slot ?? null,
+      step: currentNext ? 3 : 1,
       nonce: prev.nonce + 1,
     }));
     navigateToTab('book');
@@ -61,6 +95,7 @@ export default function App() {
         >
           {activeTab === 'home' && (
             <HomeScreen
+              nextOpen={nextOpen}
               onBookSession={handleBookSession}
               onBookNextOpen={handleBookNextOpen}
               onSeeAllReadings={() => navigateToTab('readings')}
@@ -82,6 +117,8 @@ export default function App() {
               initialDayId={bookingState.dayId}
               initialSlot={bookingState.slot}
               initialStep={bookingState.step}
+              bookedSlots={bookedSlots}
+              onReserveSlot={handleReserveSlot}
               onReturnHome={() => navigateToTab('home')}
             />
           )}

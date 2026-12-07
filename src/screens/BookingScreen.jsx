@@ -4,6 +4,9 @@ import {
   BOOKING_FORMATS,
   MODALITIES,
   PRACTICE_INFO,
+  getAvailableSlotsForDay,
+  getNextAvailableSlot,
+  getSlotStatus,
 } from '../data/practiceData';
 
 const STEPS = [
@@ -18,6 +21,8 @@ export default function BookingScreen({
   initialDayId = 'tomorrow',
   initialSlot = '10:30 AM',
   initialStep = 1,
+  bookedSlots = [],
+  onReserveSlot,
   onReturnHome,
 }) {
   const [step, setStep] = useState(initialStep);
@@ -27,7 +32,15 @@ export default function BookingScreen({
   const [limitNotice, setLimitNotice] = useState(false);
   const [selectedFormat, setSelectedFormat] = useState('in-person');
   const [selectedDayId, setSelectedDayId] = useState(initialDayId);
-  const [selectedSlot, setSelectedSlot] = useState(initialSlot);
+  const [selectedSlot, setSelectedSlot] = useState(() => {
+    if (initialSlot && getSlotStatus(initialDayId, initialSlot, bookedSlots) === 'available') {
+      return initialSlot;
+    }
+    const day = AVAILABLE_DAYS.find((d) => d.id === initialDayId) || AVAILABLE_DAYS[0];
+    const open = getAvailableSlotsForDay(day, bookedSlots);
+    return open[0]?.time ?? null;
+  });
+  const [slotConflict, setSlotConflict] = useState(null);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -58,12 +71,29 @@ export default function BookingScreen({
   const chosenModalityObjects = MODALITIES.filter((m) =>
     selectedModalities.includes(m.id)
   );
+  const availableSlotsForActiveDay = getAvailableSlotsForDay(activeDay, bookedSlots);
+  const selectedSlotStatus = selectedSlot
+    ? getSlotStatus(activeDay.id, selectedSlot, bookedSlots)
+    : null;
+  const isSelectedSlotAvailable = selectedSlotStatus === 'available';
 
   const hasMediumship = selectedModalities.includes('spirit-mediumship');
   const sessionPrice = hasMediumship ? '$165' : '$150';
 
   const handleConfirm = (e) => {
     e.preventDefault();
+    const currentStatus = selectedSlot
+      ? getSlotStatus(activeDay.id, selectedSlot, bookedSlots)
+      : 'unavailable';
+    if (currentStatus !== 'available') {
+      setSlotConflict(
+        currentStatus === 'booked'
+          ? 'This time slot has already been booked. Please choose another open time.'
+          : 'Susanna Joy is unavailable at this time. Please choose another open time.'
+      );
+      return;
+    }
+
     const nextErrors = {};
     if (!form.name.trim()) nextErrors.name = 'Please enter your full name.';
     if (!form.email.trim() || !form.email.includes('@')) {
@@ -77,6 +107,8 @@ export default function BookingScreen({
     }
 
     setErrors({});
+    setSlotConflict(null);
+    onReserveSlot?.(activeDay.id, selectedSlot);
     const code = `DAW-${Math.floor(1000 + Math.random() * 9000)}`;
     setConfirmedRef(code);
   };
@@ -156,8 +188,12 @@ export default function BookingScreen({
             <button
               type="button"
               onClick={() => {
+                const nextOpen = getNextAvailableSlot(bookedSlots);
                 setConfirmedRef(null);
+                setSlotConflict(null);
                 setStep(1);
+                setSelectedDayId(nextOpen?.day.id ?? AVAILABLE_DAYS[0].id);
+                setSelectedSlot(nextOpen?.slot ?? null);
                 setForm({ name: '', email: '', phone: '', message: '' });
               }}
               className="w-full rounded-full bg-light-surface-container text-light-primary py-2.5 font-label text-label-md hover:bg-light-surface-container-high transition-colors"
@@ -193,23 +229,20 @@ export default function BookingScreen({
               onClick={() => {
                 if (s.id <= step) setStep(s.id);
               }}
-              className={`flex flex-col items-start gap-1 text-left ${
-                s.id <= step ? 'cursor-pointer' : 'cursor-default opacity-60'
-              }`}
+              className={`flex flex-col items-start gap-1 text-left ${s.id <= step ? 'cursor-pointer' : 'cursor-default opacity-60'
+                }`}
             >
               <div
-                className={`h-1.5 w-full rounded-full transition-colors ${
-                  isCurrent || isCompleted
-                    ? 'bg-light-primary'
-                    : 'bg-light-outline-variant'
-                }`}
+                className={`h-1.5 w-full rounded-full transition-colors ${isCurrent || isCompleted
+                  ? 'bg-light-primary'
+                  : 'bg-light-outline-variant'
+                  }`}
               />
               <span
-                className={`font-label text-[11px] ${
-                  isCurrent
-                    ? 'text-light-primary font-bold'
-                    : 'text-light-on-surface-variant'
-                }`}
+                className={`font-label text-[11px] ${isCurrent
+                  ? 'text-light-primary font-bold'
+                  : 'text-light-on-surface-variant'
+                  }`}
               >
                 {s.id}. {s.label}
               </span>
@@ -256,19 +289,17 @@ export default function BookingScreen({
                   type="button"
                   onClick={() => toggleModality(mod.id)}
                   aria-pressed={isSelected}
-                  className={`w-full text-left rounded-md p-3.5 border transition-all duration-state-change flex items-center justify-between gap-3 ${
-                    isSelected
-                      ? 'bg-light-surface-container-lowest border-light-primary ring-1 ring-light-primary shadow-sm'
-                      : 'bg-light-surface-container-low border-transparent hover:bg-light-surface-container'
-                  }`}
+                  className={`w-full text-left rounded-md p-3.5 border transition-all duration-state-change flex items-center justify-between gap-3 ${isSelected
+                    ? 'bg-light-surface-container-lowest border-light-primary ring-1 ring-light-primary shadow-sm'
+                    : 'bg-light-surface-container-low border-transparent hover:bg-light-surface-container'
+                    }`}
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div
-                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${
-                        isSelected
-                          ? 'bg-light-primary text-light-on-primary'
-                          : 'bg-light-surface-variant text-light-primary'
-                      }`}
+                      className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${isSelected
+                        ? 'bg-light-primary text-light-on-primary'
+                        : 'bg-light-surface-variant text-light-primary'
+                        }`}
                     >
                       <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
                         {mod.icon}
@@ -284,9 +315,8 @@ export default function BookingScreen({
                     </div>
                   </div>
                   <span
-                    className={`material-symbols-outlined text-[22px] shrink-0 ${
-                      isSelected ? 'text-light-primary filled' : 'text-light-outline'
-                    }`}
+                    className={`material-symbols-outlined text-[22px] shrink-0 ${isSelected ? 'text-light-primary filled' : 'text-light-outline'
+                      }`}
                     aria-hidden="true"
                   >
                     {isSelected ? 'check_circle' : 'add_circle'}
@@ -327,18 +357,16 @@ export default function BookingScreen({
                   type="button"
                   onClick={() => setSelectedFormat(fmt.id)}
                   aria-pressed={isSelected}
-                  className={`w-full text-left rounded-md p-gutter-md border transition-all flex items-center gap-3.5 ${
-                    isSelected
-                      ? 'bg-light-surface-container-lowest border-light-primary ring-1 ring-light-primary shadow-sm'
-                      : 'bg-light-surface-container-low border-transparent hover:bg-light-surface-container'
-                  }`}
+                  className={`w-full text-left rounded-md p-gutter-md border transition-all flex items-center gap-3.5 ${isSelected
+                    ? 'bg-light-surface-container-lowest border-light-primary ring-1 ring-light-primary shadow-sm'
+                    : 'bg-light-surface-container-low border-transparent hover:bg-light-surface-container'
+                    }`}
                 >
                   <div
-                    className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${
-                      isSelected
-                        ? 'bg-light-primary text-light-on-primary'
-                        : 'bg-light-surface-variant text-light-primary'
-                    }`}
+                    className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0 ${isSelected
+                      ? 'bg-light-primary text-light-on-primary'
+                      : 'bg-light-surface-variant text-light-primary'
+                      }`}
                   >
                     <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
                       {fmt.icon}
@@ -353,9 +381,8 @@ export default function BookingScreen({
                     </p>
                   </div>
                   <span
-                    className={`material-symbols-outlined text-[22px] ${
-                      isSelected ? 'text-light-primary filled' : 'text-light-outline'
-                    }`}
+                    className={`material-symbols-outlined text-[22px] ${isSelected ? 'text-light-primary filled' : 'text-light-outline'
+                      }`}
                     aria-hidden="true"
                   >
                     {isSelected ? 'radio_button_checked' : 'radio_button_unchecked'}
@@ -399,27 +426,44 @@ export default function BookingScreen({
           <div className="grid grid-cols-2 gap-2.5">
             {AVAILABLE_DAYS.map((day) => {
               const isSelected = selectedDayId === day.id;
+              const openSlots = getAvailableSlotsForDay(day, bookedSlots);
+              const openCount = openSlots.length;
               return (
                 <button
                   key={day.id}
                   type="button"
                   onClick={() => {
                     setSelectedDayId(day.id);
-                    if (!day.slots.includes(selectedSlot)) {
-                      setSelectedSlot(day.slots[0]);
+                    setSlotConflict(null);
+                    const currentStillOpen =
+                      selectedSlot &&
+                      getSlotStatus(day.id, selectedSlot, bookedSlots) === 'available';
+                    if (!currentStillOpen) {
+                      setSelectedSlot(openSlots[0]?.time ?? null);
                     }
                   }}
-                  className={`rounded-md p-3 text-left border transition-all ${
-                    isSelected
-                      ? 'bg-light-primary text-light-on-primary border-light-primary'
-                      : 'bg-light-surface-container-low text-light-on-surface border-transparent hover:bg-light-surface-container'
-                  }`}
-                >
-                  <p className="font-label text-label-md">{day.dayName}</p>
-                  <p
-                    className={`font-body text-body-md ${
-                      isSelected ? 'text-light-on-primary/90' : 'text-light-on-surface-variant'
+                  className={`rounded-md p-3 text-left border transition-all ${isSelected
+                    ? 'bg-light-primary text-light-on-primary border-light-primary'
+                    : 'bg-light-surface-container-low text-light-on-surface border-transparent hover:bg-light-surface-container'
                     }`}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <p className="font-label text-label-md">{day.dayName}</p>
+                    <span
+                      className={`rounded-full px-2 py-0.5 font-label text-[10px] tabular-nums ${
+                        isSelected
+                          ? 'bg-light-on-primary/15 text-light-on-primary'
+                          : openCount > 0
+                            ? 'bg-light-secondary-container/70 text-light-on-secondary-container'
+                            : 'bg-light-surface-container-high text-light-on-surface-variant'
+                      }`}
+                    >
+                      {openCount > 0 ? `${openCount} open` : 'Full'}
+                    </span>
+                  </div>
+                  <p
+                    className={`font-body text-body-md ${isSelected ? 'text-light-on-primary/90' : 'text-light-on-surface-variant'
+                      }`}
                   >
                     {day.dateLabel}
                   </p>
@@ -430,27 +474,81 @@ export default function BookingScreen({
 
           <div className="flex flex-col gap-2">
             <h3 className="font-label text-label-lg text-light-on-surface">
-              Available Times for {activeDay.dayName} ({activeDay.dateLabel})
+              Time Slots for {activeDay.dayName} ({activeDay.dateLabel})
             </h3>
             <div className="grid grid-cols-3 gap-2">
               {activeDay.slots.map((slot) => {
-                const isSelected = selectedSlot === slot;
+                const status = getSlotStatus(activeDay.id, slot, bookedSlots);
+                const isAvailable = status === 'available';
+                const isSelected = isAvailable && selectedSlot === slot.time;
                 return (
                   <button
-                    key={slot}
+                    key={slot.time}
                     type="button"
-                    onClick={() => setSelectedSlot(slot)}
-                    className={`rounded-full py-2.5 px-2 font-label text-label-md tabular-nums transition-colors ${
+                    disabled={!isAvailable}
+                    onClick={() => {
+                      setSelectedSlot(slot.time);
+                      setSlotConflict(null);
+                    }}
+                    aria-label={
+                      isAvailable
+                        ? `${slot.time}, available`
+                        : `${slot.time}, ${status === 'booked' ? 'already booked' : 'Susanna unavailable'}`
+                    }
+                    className={`rounded-2xl py-2 px-2 flex flex-col items-center justify-center gap-0.5 transition-colors ${
                       isSelected
                         ? 'bg-light-secondary-container text-light-on-secondary-container ring-1 ring-light-secondary'
-                        : 'bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container'
+                        : isAvailable
+                          ? 'bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container'
+                          : 'bg-light-surface-container text-light-outline border border-light-outline-variant/30 opacity-65 cursor-not-allowed'
                     }`}
                   >
-                    {slot}
+                    <span
+                      className={`font-label text-label-md tabular-nums ${
+                        !isAvailable ? 'line-through' : ''
+                      }`}
+                    >
+                      {slot.time}
+                    </span>
+                    <span className="font-label text-[10px] leading-none">
+                      {status === 'available'
+                        ? 'Open'
+                        : status === 'booked'
+                          ? 'Booked'
+                          : 'Unavailable'}
+                    </span>
                   </button>
                 );
               })}
             </div>
+
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-1 text-[11px] font-body text-light-on-surface-variant">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-light-secondary" aria-hidden="true" />
+                Open
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-light-outline/60" aria-hidden="true" />
+                Already Booked
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-light-outline-variant" aria-hidden="true" />
+                Susanna Unavailable
+              </span>
+            </div>
+
+            {availableSlotsForActiveDay.length === 0 && (
+              <div
+                role="status"
+                className="rounded-sm bg-light-surface-container-low border border-light-outline-variant/50 px-3 py-2.5 font-body text-body-md text-light-on-surface-variant"
+              >
+                No open slots remain on {activeDay.dayName}. Please select another day or call{' '}
+                <a href={PRACTICE_INFO.phoneHref} className="font-bold text-light-primary underline">
+                  {PRACTICE_INFO.phoneDisplay}
+                </a>
+                .
+              </div>
+            )}
           </div>
 
           <div className="flex gap-3 pt-2">
@@ -463,8 +561,16 @@ export default function BookingScreen({
             </button>
             <button
               type="button"
-              onClick={() => setStep(4)}
-              className="flex-[2] rounded-full bg-light-primary text-light-on-primary py-3 font-label text-label-lg hover:bg-light-primary-container transition-colors"
+              disabled={!isSelectedSlotAvailable}
+              onClick={() => {
+                setSlotConflict(null);
+                setStep(4);
+              }}
+              className={`flex-[2] rounded-full py-3 font-label text-label-lg transition-colors ${
+                isSelectedSlotAvailable
+                  ? 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
+                  : 'bg-light-surface-container-high text-light-outline cursor-not-allowed'
+              }`}
             >
               Enter Your Details
             </button>
@@ -475,6 +581,30 @@ export default function BookingScreen({
       {/* Step 4: Client Details */}
       {step === 4 && (
         <form onSubmit={handleConfirm} className="flex flex-col gap-gutter-md" noValidate>
+          {slotConflict && (
+            <div
+              role="alert"
+              className="rounded-md bg-light-error-container text-light-on-error-container p-3.5 flex flex-col gap-2"
+            >
+              <div className="flex items-start gap-2">
+                <span className="material-symbols-outlined text-[20px] shrink-0" aria-hidden="true">
+                  event_busy
+                </span>
+                <p className="font-body text-body-md">{slotConflict}</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setSlotConflict(null);
+                  setStep(3);
+                }}
+                className="self-start rounded-full bg-light-on-error-container text-light-on-error px-3.5 py-1.5 font-label text-label-md"
+              >
+                Choose Another Time
+              </button>
+            </div>
+          )}
+
           <div className="rounded-md bg-light-surface-container-low p-3.5 flex flex-col gap-1">
             <p className="font-label text-label-md text-light-primary">
               {activeDay.dayName}, {activeDay.dateLabel} at {selectedSlot} • {activeFormat.label}

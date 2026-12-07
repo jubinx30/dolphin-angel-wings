@@ -286,27 +286,75 @@ export const AVAILABLE_DAYS = [
     id: 'tomorrow',
     dayName: 'Tomorrow',
     dateLabel: 'Tue, Dec 8',
-    slots: ['10:30 AM', '1:00 PM', '3:30 PM'],
+    slots: [
+      { time: '9:00 AM', status: 'unavailable', reason: 'Susanna unavailable' },
+      { time: '10:30 AM', status: 'available' },
+      { time: '1:00 PM', status: 'booked', reason: 'Already booked' },
+      { time: '3:30 PM', status: 'available' },
+    ],
   },
   {
     id: 'wed',
     dayName: 'Wednesday',
     dateLabel: 'Dec 9',
-    slots: ['11:00 AM', '2:00 PM', '4:30 PM'],
+    slots: [
+      { time: '11:00 AM', status: 'booked', reason: 'Already booked' },
+      { time: '2:00 PM', status: 'available' },
+      { time: '4:30 PM', status: 'available' },
+    ],
   },
   {
     id: 'thu',
     dayName: 'Thursday',
     dateLabel: 'Dec 10',
-    slots: ['10:00 AM', '1:30 PM', '5:00 PM'],
+    slots: [
+      { time: '10:00 AM', status: 'available' },
+      { time: '1:30 PM', status: 'unavailable', reason: 'Susanna unavailable' },
+      { time: '5:00 PM', status: 'available' },
+    ],
   },
   {
     id: 'fri',
     dayName: 'Friday',
     dateLabel: 'Dec 11',
-    slots: ['11:30 AM', '2:30 PM', '4:00 PM'],
+    slots: [
+      { time: '11:30 AM', status: 'booked', reason: 'Already booked' },
+      { time: '2:30 PM', status: 'booked', reason: 'Already booked' },
+      { time: '4:00 PM', status: 'available' },
+    ],
   },
 ];
+
+export function makeSlotKey(dayId, time) {
+  return `${dayId}::${time}`;
+}
+
+export function getSlotStatus(dayId, slot, bookedSlotKeys = []) {
+  const time = typeof slot === 'string' ? slot : slot.time;
+  if (bookedSlotKeys.includes(makeSlotKey(dayId, time))) {
+    return 'booked';
+  }
+  if (typeof slot === 'string') {
+    const day = AVAILABLE_DAYS.find((d) => d.id === dayId);
+    const found = day?.slots.find((s) => s.time === slot);
+    return found ? found.status : 'unavailable';
+  }
+  return slot.status;
+}
+
+export function getAvailableSlotsForDay(day, bookedSlotKeys = []) {
+  return day.slots.filter((slot) => getSlotStatus(day.id, slot, bookedSlotKeys) === 'available');
+}
+
+export function getNextAvailableSlot(bookedSlotKeys = []) {
+  for (const day of AVAILABLE_DAYS) {
+    const open = getAvailableSlotsForDay(day, bookedSlotKeys);
+    if (open.length > 0) {
+      return { day, slot: open[0].time };
+    }
+  }
+  return null;
+}
 
 export const FAQS = [
   {

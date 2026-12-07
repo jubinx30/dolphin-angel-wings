@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { HOME_CATEGORIES, MODALITIES, PRACTICE_INFO } from '../data/practiceData';
 
 export default function HomeScreen({
+  nextOpen,
   onBookSession,
   onBookNextOpen,
   onSeeAllReadings,
@@ -72,16 +73,22 @@ export default function HomeScreen({
             <div className="pt-1.5 shrink-0">
               <span
                 role="status"
-                aria-label="Booking open"
-                className="inline-block w-2.5 h-2.5 rounded-full bg-light-primary"
+                aria-label={nextOpen ? 'Booking open' : 'No open slots'}
+                className={`inline-block w-2.5 h-2.5 rounded-full ${
+                  nextOpen ? 'bg-light-primary' : 'bg-light-outline'
+                }`}
               />
             </div>
             <div className="flex flex-col gap-gutter-xs">
               <h2 className="font-body text-title-md text-light-on-surface tabular-nums">
-                Next open: Tomorrow, 10:30 AM
+                {nextOpen
+                  ? `Next open: ${nextOpen.day.dayName}, ${nextOpen.slot}`
+                  : 'All upcoming slots are reserved'}
               </h2>
               <p className="font-body text-body-md text-light-on-surface-variant">
-                60 min • Studio, Phone, or Zoom
+                {nextOpen
+                  ? '60 min • Studio, Phone, or Zoom'
+                  : 'Tap to view schedule or call Susanna Joy'}
               </p>
             </div>
           </div>
@@ -123,11 +130,10 @@ export default function HomeScreen({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setActiveFilter(cat.id)}
-                className={`shrink-0 inline-flex items-center gap-gutter-xs rounded-full px-gutter-md py-2 transition-colors duration-state-change ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${
-                  isSelected
-                    ? 'bg-light-primary text-light-on-primary'
-                    : 'bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container'
-                }`}
+                className={`shrink-0 inline-flex items-center gap-gutter-xs rounded-full px-gutter-md py-2 transition-colors duration-state-change ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${isSelected
+                  ? 'bg-light-primary text-light-on-primary'
+                  : 'bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container'
+                  }`}
               >
                 <span className="font-label text-label-md">{cat.label}</span>
               </button>
