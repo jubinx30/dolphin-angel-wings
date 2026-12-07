@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" role="img" aria-label="Dolphin swimming gracefully through sunlit ocean water">
+  <defs>
+    <linearGradient id="oceanBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#331A56" />
+      <stop offset="45%" stop-color="#4A316E" />
+      <stop offset="100%" stop-color="#276E7A" />
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="72%" cy="18%" r="55%">
+      <stop offset="0%" stop-color="#FCCA66" stop-opacity="0.7" />
+      <stop offset="45%" stop-color="#C89B3C" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#331A56" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="dolphinGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F5F3F7" />
+      <stop offset="60%" stop-color="#D7BAFF" />
+      <stop offset="100%" stop-color="#9A7EC2" />
+    </linearGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#oceanBg)" />
+  <rect width="800" height="450" fill="url(#sunGlow)" />
+  <!-- Sunbeams -->
+  <polygon points="560,0 640,0 440,450 320,450" fill="#FCCA66" opacity="0.08" />
+  <polygon points="680,0 740,0 590,450 510,450" fill="#FCCA66" opacity="0.06" />
+  <!-- Gentle waves -->
+  <path d="M0 320 Q 200 280 400 320 T 800 310 L 800 450 L 0 450 Z" fill="#1F1238" opacity="0.35" />
+  <path d="M0 365 Q 220 335 440 365 T 800 355 L 800 450 L 0 450 Z" fill="#140A26" opacity="0.45" />
+  <!-- Dolphin silhouette -->
+  <path d="M235 245 C 280 165, 395 140, 485 182 C 515 196, 540 205, 570 205 C 555 218, 535 224, 515 224 C 500 236, 485 246, 465 250 C 440 256, 420 272, 412 292 C 398 272, 395 256, 405 244 C 350 238, 295 254, 245 292 C 232 302, 212 315, 198 326 C 204 306, 200 292, 182 282 C 202 276, 218 265, 235 245 Z" fill="url(#dolphinGrad)" />
+  <!-- Dorsal fin -->
+  <path d="M370 165 C 385 130, 408 118, 418 122 C 408 142, 408 158, 414 170 Z" fill="#E8DFEC" />
+  <!-- Subtle sparkles -->
+  <circle cx="520" cy="115" r="3" fill="#FCCA66" opacity="0.85" />
+  <circle cx="285" cy="130" r="2.5" fill="#FCCA66" opacity="0.7" />
+  <circle cx="460" cy="95" r="2" fill="#FFFFFF" opacity="0.8" />
+  <circle cx="625" cy="240" r="2.5" fill="#FCCA66" opacity="0.6" />
+</svg>
