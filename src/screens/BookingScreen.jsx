@@ -54,7 +54,7 @@ export default function BookingScreen({
     setLimitNotice(false);
     setSelectedModalities((prev) => {
       if (prev.includes(id)) {
-        return prev.length > 1 ? prev.filter((item) => item !== id) : prev;
+        return prev.filter((item) => item !== id);
       }
       if (prev.length >= 3) {
         setLimitNotice(true);
@@ -328,10 +328,17 @@ export default function BookingScreen({
 
           <button
             type="button"
+            disabled={selectedModalities.length === 0}
             onClick={() => setStep(2)}
-            className="w-full rounded-full bg-light-primary text-light-on-primary py-3.5 font-label text-label-lg hover:bg-light-primary-container transition-colors"
+            className={`w-full rounded-full py-3.5 font-label text-label-lg transition-colors ${
+              selectedModalities.length === 0
+                ? 'bg-light-surface-container-high text-light-on-surface-variant cursor-not-allowed'
+                : 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
+            }`}
           >
-            Continue to Format ({sessionPrice})
+            {selectedModalities.length === 0
+              ? 'Select at least 1 modality'
+              : `Continue to Format (${sessionPrice})`}
           </button>
         </section>
       )}
@@ -450,13 +457,12 @@ export default function BookingScreen({
                   <div className="flex items-center justify-between gap-1">
                     <p className="font-label text-label-md">{day.dayName}</p>
                     <span
-                      className={`rounded-full px-2 py-0.5 font-label text-[10px] tabular-nums ${
-                        isSelected
-                          ? 'bg-light-on-primary/15 text-light-on-primary'
-                          : openCount > 0
-                            ? 'bg-light-secondary-container/70 text-light-on-secondary-container'
-                            : 'bg-light-surface-container-high text-light-on-surface-variant'
-                      }`}
+                      className={`rounded-full px-2 py-0.5 font-label text-[10px] tabular-nums ${isSelected
+                        ? 'bg-light-on-primary/15 text-light-on-primary'
+                        : openCount > 0
+                          ? 'bg-light-secondary-container/70 text-light-on-secondary-container'
+                          : 'bg-light-surface-container-high text-light-on-surface-variant'
+                        }`}
                     >
                       {openCount > 0 ? `${openCount} open` : 'Full'}
                     </span>
@@ -495,18 +501,16 @@ export default function BookingScreen({
                         ? `${slot.time}, available`
                         : `${slot.time}, ${status === 'booked' ? 'already booked' : 'Susanna unavailable'}`
                     }
-                    className={`rounded-2xl py-2 px-2 flex flex-col items-center justify-center gap-0.5 transition-colors ${
-                      isSelected
-                        ? 'bg-light-secondary-container text-light-on-secondary-container ring-1 ring-light-secondary'
-                        : isAvailable
-                          ? 'bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container'
-                          : 'bg-light-surface-container text-light-outline border border-light-outline-variant/30 opacity-65 cursor-not-allowed'
-                    }`}
+                    className={`rounded-2xl py-2 px-2 flex flex-col items-center justify-center gap-0.5 transition-colors ${isSelected
+                      ? 'bg-light-secondary-container text-light-on-secondary-container ring-1 ring-light-secondary'
+                      : isAvailable
+                        ? 'bg-light-surface-container-lowest border border-light-outline-variant/60 text-light-on-surface hover:bg-light-surface-container'
+                        : 'bg-light-surface-container text-light-outline border border-light-outline-variant/30 opacity-65 cursor-not-allowed'
+                      }`}
                   >
                     <span
-                      className={`font-label text-label-md tabular-nums ${
-                        !isAvailable ? 'line-through' : ''
-                      }`}
+                      className={`font-label text-label-md tabular-nums ${!isAvailable ? 'line-through' : ''
+                        }`}
                     >
                       {slot.time}
                     </span>
@@ -566,11 +570,10 @@ export default function BookingScreen({
                 setSlotConflict(null);
                 setStep(4);
               }}
-              className={`flex-[2] rounded-full py-3 font-label text-label-lg transition-colors ${
-                isSelectedSlotAvailable
-                  ? 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
-                  : 'bg-light-surface-container-high text-light-outline cursor-not-allowed'
-              }`}
+              className={`flex-[2] rounded-full py-3 font-label text-label-lg transition-colors ${isSelectedSlotAvailable
+                ? 'bg-light-primary text-light-on-primary hover:bg-light-primary-container'
+                : 'bg-light-surface-container-high text-light-outline cursor-not-allowed'
+                }`}
             >
               Enter Your Details
             </button>
